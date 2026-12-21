@@ -62,6 +62,8 @@ services:
       SUPERUSER_EMAIL: ${ADMIN_EMAIL:-}
       SUPERUSER_PASSWORD: ${ADMIN_PASSWORD}
       # The account the other services use to register their endpoints.
+      GATEKEEPER_DEMO_ACCOUNT: ${DEMO_ACCOUNT:-}
+      GATEKEEPER_RECAPTCHA_SECRET: ${RECAPTCHA_SECRET:-}
       SERVICE_ACCOUNT_USERNAME: ${SERVICES_USERNAME:-openagri_services}
       SERVICE_ACCOUNT_PASSWORD: ${SERVICES_PASSWORD}
       JWT_SIGNING_KEY: ${JWT_SIGNING_KEY}
@@ -161,8 +163,8 @@ services:
       VITE_MAPBOX_TOKEN: ${MAPBOX_TOKEN:-}
       VITE_DISABLE_SIGN_UP: ${DISABLE_SIGN_UP:-false}
       VITE_EVALUATION_NOTICE: ${EVALUATION_NOTICE:-false}
-      VITE_DEMO_USERNAME: ${DEMO_USERNAME:-}
-      VITE_DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+      VITE_DEMO_SIGN_IN: ${DEMO_SIGN_IN:-}
+      VITE_RECAPTCHA_SITE_KEY: ${RECAPTCHA_SITE_KEY:-}
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8007/"]
       interval: 10s

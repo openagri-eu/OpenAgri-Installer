@@ -259,7 +259,8 @@ one, add a line to `.env`; `setup` keeps such lines when it runs again. The comm
 | `ALLOW_REGISTRATION=false` | `true` | Only the admin creates accounts; the dashboard hides "Register" |
 | `SAMPLE_FARM_FOR_NEW_ACCOUNTS=true` | `false` | Give every new account an example farm and parcel |
 | `EVALUATION_NOTICE=true` | `false` | Show the "evaluation service" notice and a privacy page (for demos) |
-| `DEMO_USERNAME`, `DEMO_PASSWORD` | empty | A demo account offered on the sign-in page |
+| `DEMO_SIGN_IN`, `DEMO_ACCOUNT` | empty | `true` plus the name of an existing **read-only** account: the sign-in page then offers a button that enters as it, with no password anywhere (the GateKeeper hands out the session) |
+| `RECAPTCHA_SITE_KEY`, `RECAPTCHA_SECRET` | empty | reCAPTCHA **v3** keys from https://www.google.com/recaptcha/admin. Both or neither: the site key goes in the page, the secret stays in the GateKeeper, which checks each sign-in with Google before the password. It sends visitors' data to Google as soon as the sign-in page opens, so say so in your privacy notice |
 | `CHECK_FOR_UPDATES=false` | `true` | The GateKeeper no longer asks GitHub for newer builds; *Settings*, *Installation* still shows the versions running |
 | `OPERATOR_MESSAGE=Maintenance on Friday 18:00` | empty | A short message shown to everyone signed in, in the dashboard's notices (the bell); `update` applies a change |
 | `IMAGE_TAG=v1.2.0` | `latest` | Run a specific release of the images |
