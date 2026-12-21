@@ -287,6 +287,18 @@ def setup(use_defaults):
                 and yes_no("   The weather service is off. Switch it on now?", True)):
             chosen = selected_services(values) + ["weather"]
             values["SERVICES"] = ",".join(s for s in OPTIONAL_SERVICES if s in chosen)
+        if yes_no("8. Protect the sign-in with Google reCAPTCHA v3? Keys from\n"
+                  "   https://www.google.com/recaptcha/admin (it sends visitors' data to Google as soon as the\n"
+                  "   sign-in page opens: say so in your privacy notice)", bool(values.get("RECAPTCHA_SITE_KEY"))):
+            site = ask("   Site key", values.get("RECAPTCHA_SITE_KEY", ""))
+            secret = ask("   Secret key (the legacy one, on the key's Integration tab)",
+                         values.get("RECAPTCHA_SECRET", ""), secret=True)
+            if not (site and secret):
+                print("   Both keys are needed, so reCAPTCHA stays off.")
+                site = secret = ""
+            values["RECAPTCHA_SITE_KEY"], values["RECAPTCHA_SECRET"] = site, secret
+        else:
+            values["RECAPTCHA_SITE_KEY"] = values["RECAPTCHA_SECRET"] = ""
 
     if "weather" in selected_services(values) and not values.get("OPENWEATHERMAP_API_KEY"):
         print("\nNo OpenWeatherMap API key yet: the weather service is installed, and its forecasts, spray and flight conditions\n"
