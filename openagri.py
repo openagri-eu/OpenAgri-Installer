@@ -96,7 +96,7 @@ def write_env(values, path=ENV_FILE):
         + line("DEMO_SIGN_IN", "true: the sign-in page offers a button that enters as DEMO_ACCOUNT, with no password.")
         + line("DEMO_ACCOUNT", "The read-only account that button signs in as (create it first; leave empty for no demo).")
         + line("RECAPTCHA_SITE_KEY", "Optional reCAPTCHA v3 keys (https://www.google.com/recaptcha/admin); both or neither.")
-        + line("RECAPTCHA_SECRET", "Checked by the GateKeeper before the password. reCAPTCHA sends data to Google.")
+        + line("RECAPTCHA_SECRET", "Checked by the GateKeeper before the password. Pressing Sign In sends data to Google.")
         + line("IMAGE_TAG", "Version of the OpenAgri images to run; 'latest' is the newest release.")
         + line("DASHBOARD_PORT", "Localhost mode only: ports on this machine for the dashboard and the GateKeeper.")
         + line("GATEKEEPER_PORT")
@@ -288,8 +288,8 @@ def setup(use_defaults):
             chosen = selected_services(values) + ["weather"]
             values["SERVICES"] = ",".join(s for s in OPTIONAL_SERVICES if s in chosen)
         if yes_no("8. Protect the sign-in with Google reCAPTCHA v3? Keys from\n"
-                  "   https://www.google.com/recaptcha/admin (it sends visitors' data to Google as soon as the\n"
-                  "   sign-in page opens: say so in your privacy notice)", bool(values.get("RECAPTCHA_SITE_KEY"))):
+                  "   https://www.google.com/recaptcha/admin (pressing Sign In sends that visitor's data to\n"
+                  "   Google, nothing before: say so in your privacy notice)", bool(values.get("RECAPTCHA_SITE_KEY"))):
             site = ask("   Site key", values.get("RECAPTCHA_SITE_KEY", ""))
             secret = ask("   Secret key (the legacy one, on the key's Integration tab)",
                          values.get("RECAPTCHA_SECRET", ""), secret=True)
