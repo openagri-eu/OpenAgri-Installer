@@ -71,6 +71,15 @@ def read_env(path=ENV_FILE):
     return values
 
 
+def fill_generated_secrets(values):
+    """Gives every generated secret a value: one missing, or left empty in a copied .env, is generated. With an
+    empty password the databases refuse to start."""
+    for key in GENERATED_SECRETS:
+        if not values.get(key):
+            values[key] = generate()
+    return values
+
+
 def write_env(values, path=ENV_FILE):
     def line(key, comment=None):
         out = f"# {comment}\n" if comment else ""
@@ -107,9 +116,12 @@ def write_env(values, path=ENV_FILE):
     others = other_lines(path, written)
     if others:
         text += "\n" + OTHER_SETTINGS + "\n" + "\n".join(others) + "\n"
-    with open(path, "w", newline="\n") as f:
+    # Written next to it and then put in its place in one step, so a crash or a full disk leaves the old file whole.
+    partial = path + ".tmp"
+    with open(partial, "w", newline="\n") as f:
         f.write(text)
-    os.chmod(path, 0o600)   # on Windows this only clears "read-only"; the file keeps the folder's permissions
+    os.chmod(partial, 0o600)   # on Windows this only clears "read-only"; the file keeps the folder's permissions
+    os.replace(partial, path)
 
 
 OTHER_SETTINGS = "# Other settings, added by hand: setup keeps them (README.md lists the common ones)."
@@ -223,8 +235,7 @@ def setup(use_defaults):
     if existing and not use_defaults:
         print("There is already a .env file; its values are offered as defaults below.")
     values = dict(existing)
-    for key in GENERATED_SECRETS:
-        values.setdefault(key, generate())
+    fill_generated_secrets(values)
     values.setdefault("IMAGE_TAG", "latest")
     values.setdefault("DASHBOARD_PORT", "8007")
     values.setdefault("GATEKEEPER_PORT", "8001")
@@ -327,6 +338,7 @@ def setup(use_defaults):
         print_summary(values, show_password=True)
     else:
         print(f"Fix the cause (or report it), then run:  {RUN} up -d   to start the rest.")
+        sys.exit(1)
 
 
 # ----------------------------------------------------------------------------------------------- checks
@@ -665,6 +677,7 @@ def wait_until_ready(values, timeout=900):
     expected = expected_services(values)
     started = time.time()
     last = ""
+    said_at = started
     first_counts = restart_counts(values)
     starts_left = 3
     while time.time() - started < timeout:
@@ -688,16 +701,21 @@ def wait_until_ready(values, timeout=900):
             return True
         not_started = [s for s in pending if states[s][0] in ("created", "missing")]
         starting = [s for s in pending if s not in not_started]
-        if not_started and not starting and starts_left:
+        if not_started and not starting:
+            if not starts_left:
+                print(f"\nThese services did not start after three tries: {', '.join(not_started)}.")
+                print(f"See: {RUN} ps -a  /  {RUN} logs")
+                return False
             starts_left -= 1
             print("  starting: " + ", ".join(not_started))
             compose(["up", "-d"], values, check=False, capture=True)   # its own output would repeat the list
             last = ""
             continue
         text = "waiting for: " + ", ".join(pending)
-        if text != last:
-            print("  " + text)
-            last = text
+        if text != last or time.time() - said_at >= 60:   # a word every minute, so a long start isn't a silent one
+            minutes = int(time.time() - started) // 60
+            print("  " + text + (f"  ({minutes} min)" if minutes else ""))
+            last, said_at = text, time.time()
         time.sleep(5)
     print(f"\nStill not ready after {timeout // 60} minutes. See: {RUN} ps -a  /  {RUN} logs")
     return False
