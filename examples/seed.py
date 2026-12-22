@@ -1240,7 +1240,9 @@ class SeedPlan:
             if not wiping:
                 same = sorted({f.get('name') for f in inv['farms']} & {f['name'] for f in data.FARMS})
                 if same:
-                    self.notes.append('Farms with the same names already exist and will be there twice: %s' % ', '.join(same))
+                    self.blocking.append('Farms with the same names already exist, so the examples would be there twice: '
+                                         '%s. To start over, run `python3 openagri.py examples --remove` first (it deletes '
+                                         'all farm data).' % ', '.join(same))
         if 'pdm' in services:
             have = {(d.get('name', '').strip().lower(), d.get('eppo_code')) for d in inv.get('diseases', [])} if not wiping else set()
             self.pests = [p for p in data.GDD_PESTS if (p['name'].lower(), p['eppo_code']) not in have]

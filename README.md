@@ -276,7 +276,8 @@ service only if `docker-compose.yml` passes it, so for anything not listed above
 
 Inside the installation the services are reached by name: `gatekeeper:8001`, `farmcalendar:8002`, `pdm:8003`,
 `weathersrv:8004`, `irrigation:8005`, `reporting:8006`, `userdashboard:8007`. From outside, only the dashboard
-and the GateKeeper are reachable; the dashboard talks to every service through the GateKeeper.
+and the GateKeeper are reachable; the dashboard talks to every service through the GateKeeper. Without a domain
+they are reachable from this machine only (the ports are bound to 127.0.0.1); other computers need a domain.
 
 ## Using only the APIs
 

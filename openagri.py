@@ -274,9 +274,15 @@ def setup(use_defaults):
                     password = values.get("ADMIN_PASSWORD") or generate(16)
                     print("   A password was generated; it is shown at the end and kept in .env.")
                     break
-                if len(password) >= 8:
-                    break
-                print("   Too short.")
+                if len(password) < 8:
+                    print("   Too short.")
+                    continue
+                # .env holds the value unquoted: Docker Compose expands $name, cuts at " #", and the reader strips
+                # outer quotes, so the GateKeeper would get another password than the one typed here.
+                if "$" in password or " #" in password or password[0] in "\"'" or password[-1] in "\"'":
+                    print("   A password can't contain $ or \" #\", or start or end with a quote: .env can't keep those as typed.")
+                    continue
+                break
             values["ADMIN_PASSWORD"] = password
         values["ALLOW_REGISTRATION"] = "true" if yes_no("5. May people create their own accounts?", values.get("ALLOW_REGISTRATION", "true") == "true") else "false"
         values["EVALUATION_NOTICE"] = "false"

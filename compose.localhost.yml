@@ -1,9 +1,11 @@
-# Localhost mode (no DOMAIN in .env): the dashboard and the GateKeeper are published on this machine's ports.
+# Localhost mode (no DOMAIN in .env): the dashboard and the GateKeeper are published on this machine's ports,
+# for this machine only (127.0.0.1): without a domain the dashboard is built to call http://localhost:8001,
+# so another computer could not use it anyway, and Docker publishes past the host's firewall.
 # The other services stay private; the dashboard reaches them through the GateKeeper.
 services:
   userdashboard:
     ports:
-      - "${DASHBOARD_PORT:-8007}:8007"
+      - "127.0.0.1:${DASHBOARD_PORT:-8007}:8007"
   gatekeeper:
     ports:
-      - "${GATEKEEPER_PORT:-8001}:8001"
+      - "127.0.0.1:${GATEKEEPER_PORT:-8001}:8001"
